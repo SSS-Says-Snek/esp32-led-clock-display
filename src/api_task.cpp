@@ -1,14 +1,22 @@
 #include <Arduino.h>
-#include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <HTTPClient.h>
 
 #include <vector>
 
 #include ".env.h"
 #include "api_task.hpp"
 
-const std::string WEATHER_API_REQUEST = std::string{"http://api.open-meteo.com/v1/forecast?latitude="} + LAT + "&longitude=" + LON + "&current=temperature_2m,is_day,rain,weather_code,cloud_cover,wind_speed_10m&timezone=America%2FChicago&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch";
-const std::string NEWS_API_REQUEST = std::string{"http://newsapi.org/v2/top-headlines?sources=cbs-news,cnn,ars-technica,abc-news,the-washington-post,nbc-news,associated-press,bbc-news,bloomberg,usa-today,time,the-wall-street-journel,techradar,recode,politico,newsweek,msnbc,ign,hacker-news&pageSize=20&apiKey="} + NEWS_API_KEY;
+const std::string WEATHER_API_REQUEST =
+    std::string{"http://api.open-meteo.com/v1/forecast?latitude="} + LAT + "&longitude=" + LON +
+    "&current=temperature_2m,is_day,rain,weather_code,cloud_cover,wind_speed_10m&timezone=America%"
+    "2FChicago&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch";
+const std::string NEWS_API_REQUEST =
+    std::string{"http://newsapi.org/v2/"
+                "top-headlines?sources=cbs-news,cnn,ars-technica,abc-news,the-washington-post,nbc-"
+                "news,associated-press,bbc-news,bloomberg,usa-today,time,the-wall-street-journel,"
+                "techradar,recode,politico,newsweek,msnbc,ign,hacker-news&pageSize=20&apiKey="} +
+    NEWS_API_KEY;
 
 void requestWeatherTask(void* parameters) {
     HTTPClient http;
@@ -141,4 +149,3 @@ void requestNewsTask(void* parameters) {
         Serial.println(taskParams.newsTexts.size());
     }
 }
-

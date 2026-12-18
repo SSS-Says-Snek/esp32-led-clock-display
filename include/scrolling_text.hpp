@@ -1,7 +1,7 @@
 #pragma once
 
-#include <string>
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
+#include <string>
 
 class ScrollingText {
     std::string text{};
@@ -26,8 +26,10 @@ class ScrollingText {
 
     void (*finishCallback)(ScrollingText&);
 
-public:
-    ScrollingText(MatrixPanel_I2S_DMA* dma_display, std::string text, const GFXfont* font, int textXStart, int textYStart, uint16_t textColor, int animDelay, void (*cb)(ScrollingText&));
+  public:
+    ScrollingText(MatrixPanel_I2S_DMA* dma_display, std::string text, const GFXfont* font,
+                  int textXStart, int textYStart, uint16_t textColor, int animDelay,
+                  void (*cb)(ScrollingText&));
     bool operator==(const ScrollingText& rhs);
     void update();
     void stop();

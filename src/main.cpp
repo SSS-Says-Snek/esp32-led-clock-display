@@ -1,31 +1,31 @@
 #include <Arduino.h>
+#include <ArduinoJson.h>
+#include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
+#include <HTTPClient.h>
 #include <WiFi.h>
 #include <time.h>
-#include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
-#include <ArduinoJson.h>
-#include <HTTPClient.h>
 
 #include <vector>
 
 #include <Fonts/FreeSerifBold9pt7b.h>
-#include <Fonts/TomThumb.h>
 #include <Fonts/Picopixel.h>
+#include <Fonts/TomThumb.h>
 // #include "Naxaci9pt7b.h"
 
-
 #include ".env.h" // Defines WIFI_SSID, WIFI_PASSWORD, LAT, LON, and NEWS_API_KEY
+#include "api_task.hpp"
+#include "constants.hpp"
 #include "day_night_icons.hpp"
 #include "scrolling_text.hpp"
-#include "api_task.hpp"
 #include "timezone.hpp"
 #include "utils.hpp"
-#include "constants.hpp"
 
 MatrixPanel_I2S_DMA* dma_display = nullptr;
 std::vector<ScrollingText> scrollingTexts;
 
 const char* DAYS_OF_WEEK[] = {"Sun", "Mon", "Tues", "Wed", "Thurs", "Fri", "Sat"};
-const char* MONTHS[] = {"Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."};
+const char* MONTHS[] = {"Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.",
+                        "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."};
 
 int prevMinute = 0;
 int prevMinute2 = 0;
@@ -36,10 +36,7 @@ TaskHandle_t newsTaskHandle;
 unsigned long prevUpdateMillis = 0;
 unsigned long prevUpdateWifi = 0;
 
-enum class TopBarStatus {
-    WEATHER,
-    NEWS
-};
+enum class TopBarStatus { WEATHER, NEWS };
 TopBarStatus currentTopStatus = TopBarStatus::WEATHER;
 
 TaskParams weatherTask;
@@ -168,7 +165,8 @@ void scrollTextFinishCallback(ScrollingText& scrollingText) {
         }
     }
 
-    scrollingTexts.erase(std::remove(scrollingTexts.begin(), scrollingTexts.end(), scrollingText), scrollingTexts.end());
+    scrollingTexts.erase(std::remove(scrollingTexts.begin(), scrollingTexts.end(), scrollingText),
+                         scrollingTexts.end());
     dma_display->fillRect(0, 0, 64, 8, BLANK);
 
     currentTopStatus = TopBarStatus::WEATHER;
@@ -177,15 +175,17 @@ void scrollTextFinishCallback(ScrollingText& scrollingText) {
     vTaskResume(weatherTaskHandle);
 }
 
-void addScrollingText(const std::string& text, const GFXfont* font, int startX, int startY, uint16_t color, int animDelay = 40) {
-    ScrollingText e = ScrollingText{dma_display, text, font, startX, startY, color, animDelay, scrollTextFinishCallback};
+void addScrollingText(const std::string& text, const GFXfont* font, int startX, int startY,
+                      uint16_t color, int animDelay = 40) {
+    ScrollingText e = ScrollingText{dma_display, text,  font,      startX,
+                                    startY,      color, animDelay, scrollTextFinishCallback};
     scrollingTexts.push_back(e);
 }
 
 void updateNews(const std::string& news) {
     Serial.println(news.c_str());
     Serial.println("===== Updating news ======");
-    
+
     if (currentTopStatus != TopBarStatus::NEWS) {
         dma_display->fillRect(0, 0, 64, 7, BLANK);
         addScrollingText(news, &TomThumb, 64, 6, PURPLE, 70);
@@ -220,7 +220,6 @@ void updateInfo() {
 
         newsTask.currHour = time.tm_hour;
     }
-
 
     // Every 2 minutes
     int minDiff = time.tm_min - prevMinute2;
@@ -302,33 +301,22 @@ void setup() {
     prevMinute10 = time.tm_min;
 
     // Create Weather Task
-    weatherTask = { .callback = updateWeather };
-    xTaskCreatePinnedToCore(
-        requestWeatherTask,
-        "Weather HTTP",
-        8192,
-        &weatherTask,
-        1,
-        &weatherTaskHandle,
-        1
-    );
+    weatherTask = {.callback = updateWeather};
+    xTaskCreatePinnedToCore(requestWeatherTask, "Weather HTTP", 8192, &weatherTask, 1,
+                            &weatherTaskHandle, 1);
 
     // Force the news task to update, since it's "been" 3 hours
     int newsPrevHour = time.tm_hour - 3;
     if (newsPrevHour < 0) {
         newsPrevHour += 24;
     }
-    
-    newsTask = { .newsTexts = std::vector<std::string>{}, .newsTextsIdx = 0, .prevHour = newsPrevHour, .currHour = time.tm_hour, .callback = updateNews };
-    xTaskCreatePinnedToCore(
-        requestNewsTask,
-        "News HTTP",
-        8192,
-        &newsTask,
-        1,
-        &newsTaskHandle,
-        1
-    );
+
+    newsTask = {.newsTexts = std::vector<std::string>{},
+                .newsTextsIdx = 0,
+                .prevHour = newsPrevHour,
+                .currHour = time.tm_hour,
+                .callback = updateNews};
+    xTaskCreatePinnedToCore(requestNewsTask, "News HTTP", 8192, &newsTask, 1, &newsTaskHandle, 1);
     updateDate(time);
 
     vTaskResume(weatherTaskHandle);

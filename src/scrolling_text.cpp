@@ -1,18 +1,21 @@
 #include "scrolling_text.hpp"
 
-ScrollingText::ScrollingText(MatrixPanel_I2S_DMA* dma_display, std::string text, const GFXfont* font, int textXStart, int textYStart, uint16_t textColor, int animDelay, void (*cb)(ScrollingText&))
-    : dma_display(dma_display), text(text), font(font), textXPos(textXStart), textYPos(textYStart), textColor(textColor), animDelay(animDelay), finishCallback(cb) {
-    }
+ScrollingText::ScrollingText(MatrixPanel_I2S_DMA* dma_display, std::string text,
+                             const GFXfont* font, int textXStart, int textYStart,
+                             uint16_t textColor, int animDelay, void (*cb)(ScrollingText&))
+    : dma_display(dma_display), text(text), font(font), textXPos(textXStart), textYPos(textYStart),
+      textColor(textColor), animDelay(animDelay), finishCallback(cb) {}
 
 bool ScrollingText::operator==(const ScrollingText& rhs) {
-    return text == rhs.text && font == rhs.font && textXPos == rhs.textXPos && textYPos == rhs.textYPos;
+    return text == rhs.text && font == rhs.font && textXPos == rhs.textXPos &&
+           textYPos == rhs.textYPos;
 }
 
 void ScrollingText::update() {
     unsigned long now = millis();
     if (now > prevAnimMillis + animDelay && !stopped) {
         prevAnimMillis = now;
-    
+
         textXPos -= 1;
         dma_display->setFont(font);
         dma_display->getTextBounds(text.c_str(), textXPos, textYPos, &x1, &y1, &width, &height);
@@ -20,7 +23,7 @@ void ScrollingText::update() {
             // Do something, finished scrolling
             if (finishCallback) {
                 finishCallback(*this);
-                return; //aaa
+                return; // aaa
             }
         }
 
@@ -32,6 +35,4 @@ void ScrollingText::update() {
     }
 }
 
-void ScrollingText::stop() {
-    stopped = true;
-}
+void ScrollingText::stop() { stopped = true; }

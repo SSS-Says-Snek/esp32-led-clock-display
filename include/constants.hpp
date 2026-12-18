@@ -14,3 +14,5 @@ const uint16_t STORM_BLUE = 624;
 const uint16_t SNOW_BLUE = 36314;
 const uint16_t RAIN_BLUE = 2525;
 const uint16_t PINK = 59667;
+
+constexpr const char* NTP_SERVER = "pool.ntp.org";

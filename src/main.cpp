@@ -5,7 +5,6 @@
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 
-#include <utility>
 #include <vector>
 
 #include <Fonts/FreeSerifBold9pt7b.h>
@@ -18,13 +17,12 @@
 #include "day_night_icons.hpp"
 #include "scrolling_text.hpp"
 #include "api_task.hpp"
+#include "timezone.hpp"
 #include "utils.hpp"
 #include "constants.hpp"
 
 MatrixPanel_I2S_DMA* dma_display = nullptr;
 std::vector<ScrollingText> scrollingTexts;
-
-const char* NTP_SERVER = "pool.ntp.org";
 
 const char* DAYS_OF_WEEK[] = {"Sun", "Mon", "Tues", "Wed", "Thurs", "Fri", "Sat"};
 const char* MONTHS[] = {"Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."};
@@ -47,6 +45,8 @@ TopBarStatus currentTopStatus = TopBarStatus::WEATHER;
 TaskParams weatherTask;
 NewsTaskParams newsTask;
 
+Preferences prefs;
+
 void setupMatrix() {
     // LED Matrix setup
     HUB75_I2S_CFG mxconfig;
@@ -67,7 +67,6 @@ void setupMatrix() {
 }
 
 void setupWifi() {
-    // WiFi.config(IPAddress{192, 168, 1, 140}, IPAddress{192, 168, 1, 1}, IPAddress{255, 255, 255, 0}, IPAddress{192, 168, 1, 110}, IPAddress{8, 8, 4, 4});
     Serial.print("Selected WiFi SSID: ");
     Serial.println(WIFI_SSID);
     Serial.print("Selected WiFi Password: ");
@@ -91,7 +90,7 @@ void setupWifi() {
     dma_display->setCursor(0, 0);
     dma_display->print("Conn. WiFi");
 
-    configTime(-6*3600, 0, NTP_SERVER);
+    setupTimezone(prefs);
 
     delay(1000);
 }
